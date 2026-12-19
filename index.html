@@ -45,7 +45,7 @@ header small{font-size:13px;font-weight:500;opacity:.85;margin-inline-start:6px}
 .big{background:var(--sun);color:var(--ink);font-weight:700;border-radius:26px;padding:10px 22px;min-height:48px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<header><h1>بيت فرفور<small id="ver">v0.2</small></h1>
+<header><h1>بيت فرفور<small id="ver">v0.4</small></h1>
 <button class="ic" id="undo" aria-label="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
 <button class="ic" id="moon" aria-label="ليل ونهار"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z"/></svg></button>
 </header>
@@ -82,6 +82,7 @@ nav button[aria-selected=true]{background:var(--paper);color:var(--ink);font-wei
 @media(max-height:560px){#panel{height:120px}.card{height:100px;width:92px}.card svg{width:60px;height:60px}.pat{height:80px}.page{height:92px}.act{flex-direction:row}header{padding-block:2px}}
 @media(min-width:700px) and (min-height:700px){#panel{height:204px}.card{width:132px;height:170px;font-size:17px}.card svg{width:118px;height:118px}.row{gap:14px;padding:16px}nav button{font-size:19px;min-height:54px}h1{font-size:30px}.ic{width:54px;height:54px}.ic svg{width:30px;height:30px}.chip{font-size:18px;min-height:52px;padding:8px 20px}.sw{width:64px;height:64px}.pat{width:110px;height:136px}#insp .top{gap:9px;padding:12px 14px 0}#say{height:56px;font-size:19px;flex-basis:300px}.big{font-size:19px;min-height:58px}.page{width:150px;height:150px;font-size:16px}.note{flex-basis:340px;font-size:18px}.pan{width:56px;height:72px;border-radius:28px}#toast{font-size:19px}}
 @media(min-width:900px) and (min-height:700px) and (max-height:960px){#panel{height:144px}.card{width:112px;height:120px;font-size:15px}.card svg{width:76px;height:76px}.row{padding:12px}.pat{height:96px}.page{height:116px}.act{flex-direction:row}#insp .top{padding-top:8px}header{padding-block:2px}nav button{min-height:46px}}
+@media(max-height:560px) and (orientation:landscape){body{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 292px;direction:ltr;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}#stage{grid-area:1/1/3/2}header,#dock{direction:rtl}header{grid-area:1/2}#dock{grid-area:2/2;display:flex;flex-direction:column;min-height:0}h1{font-size:21px}nav{gap:3px;padding:4px 4px 0}nav button{font-size:13px;padding:4px 0}#panel{height:auto;flex:1;min-height:0}.row{flex-wrap:wrap;overflow:hidden auto;align-content:flex-start;justify-content:center;gap:8px;padding:10px}.card{width:84px;height:96px;font-size:13px}.card svg{width:58px;height:58px}.lab{flex:1 0 100%;text-align:center}.pat{width:74px;height:64px}.act{flex-direction:row;position:static;margin:0;padding:0}.act .big{padding:8px 12px;font-size:15px}#insp .top{flex-wrap:wrap;gap:4px;padding:6px;overflow:visible}#insp .chip{padding:4px 10px;font-size:14px;min-height:40px}#insp .row{min-height:0}#say{flex:1 0 100%}.page{height:96px}.acting{grid-template-columns:minmax(0,1fr) 150px}}
 @media(min-width:1000px){.row{justify-content:safe center}}
 </style>
 <section id="dock"><nav role="tablist"></nav><div id="panel"></div><button class="big" id="stop" hidden>أوقف القصة</button></section>
@@ -102,9 +103,12 @@ const heart=(x,y,s,f)=>F(`M${x} ${y+s}C${x-s*1.6} ${y-s*.1} ${x-s*.8} ${y-s*1.2}
 const WOOD='#d9a56f',INK='#5b4a42';
 const COL=['#f59cbf','#b79ce8','#85c5f0','#86d2b0','#fbd062','#f58a6c','#fffaf2','#d9a56f'];
 /* ---------- things: b = drawing box [x,y,w,h] from the foot point; l = layer; top = surface height; tw = surface width ---------- */
+const hang=(x,c,long)=>L(`M${x} -352v9M${x-17} -330L${x} -343L${x+17} -330`,'#8a6a58',4)+P(`M${x-15} -332Q${x} -322 ${x+15} -332L${x+12} -300L${x+23} ${long?-222:-250}Q${x} ${long?-214:-242} ${x-23} ${long?-222:-250}L${x-12} -300z`,c)+L(`M${x-12} -299Q${x} -294 ${x+12} -299`,'#fff',4);
+const wardOpen=c=>R(-110,-22,30,22,5,WOOD)+R(80,-22,30,22,5,WOOD)+R(-118,-392,236,376,20,c)+`<rect x="-102" y="-376" width="204" height="346" rx="10" fill="${sh(c,-.45)}"/>`+L('M-98 -352H98','#f3d9a8',7)+hang(-70,'#f25f98',1)+hang(-24,'#ffd045')+hang(24,'#85c5f0',1)+hang(70,'#fffaf2')+`<rect x="-102" y="-124" width="204" height="12" fill="${sh(c,.25)}"/>`
+ +[-1,1].map(d=>P(`M${d*118} -382L${d*186} -402V4L${d*118} -22z`,sh(c,.2))+P(`M${d*129} -364L${d*175} -380V-18L${d*129} -38z`,sh(c,.45))+D(d*176,-200,7,'#fff')).join('');
 const T={
 bed:{n:'سرير',l:1,b:[-225,-235,450,240],top:105,tw:300,c:COL[0],d:(c)=>R(-222,-230,34,230,14,WOOD)+R(188,-140,30,140,12,WOOD)+R(-200,-70,400,42,8,WOOD)+R(-190,-112,380,50,16,'#fffaf2')+E(-138,-124,50,24,'#ffffff','#d9cdd6')},
-wardrobe:{n:'خزانة',l:1,b:[-120,-400,240,402],top:392,tw:200,c:COL[1],d:c=>R(-110,-22,30,22,5,WOOD)+R(80,-22,30,22,5,WOOD)+R(-118,-392,236,376,20,c)+R(-100,-374,96,340,12,sh(c,.35))+R(4,-374,96,340,12,sh(c,.35))+D(-16,-205,8,'#fff')+D(16,-205,8,'#fff')+heart(-52,-290,20,c)+heart(52,-290,20,c)},
+wardrobe:{n:'خزانة',l:1,b:[-120,-400,240,402],top:392,tw:200,c:COL[1],d:(c,i)=>i.open?wardOpen(c):R(-110,-22,30,22,5,WOOD)+R(80,-22,30,22,5,WOOD)+R(-118,-392,236,376,20,c)+R(-100,-374,96,340,12,sh(c,.35))+R(4,-374,96,340,12,sh(c,.35))+D(-16,-205,8,'#fff')+D(16,-205,8,'#fff')+heart(-52,-290,20,c)+heart(52,-290,20,c)},
 desk:{n:'مكتب',l:1,b:[-155,-165,310,166],top:158,tw:290,c:COL[2],d:c=>R(-140,-145,22,145,6,WOOD)+R(60,-145,80,145,10,c)+R(72,-130,56,50,8,sh(c,.4))+R(72,-70,56,50,8,sh(c,.4))+D(100,-105,6,'#fff')+D(100,-45,6,'#fff')+R(-152,-164,304,24,10,WOOD)},
 vanity:{n:'تسريحة',l:1,b:[-115,-345,230,347],top:150,tw:200,c:COL[0],d:c=>E(0,-245,76,94,c)+E(0,-245,60,78,'#dff3fb','#fff')+L('M-28 -270L2 -300M-22 -240L30 -292','#fff',7)+R(-100,-130,20,130,6,c)+R(80,-130,20,130,6,c)+R(-112,-156,224,56,14,c)+R(-96,-142,88,30,8,sh(c,.45))+R(8,-142,88,30,8,sh(c,.45))+D(-52,-127,5,c)+D(52,-127,5,c)},
 books:{n:'مكتبة',l:1,b:[-95,-330,190,332],top:322,tw:170,c:COL[3],d:c=>{let s=R(-92,-324,184,322,12,c);[-232,-134,-34].forEach((y,k)=>{s+=`<rect x="-78" y="${y-80}" width="156" height="84" rx="6" fill="${sh(c,-.2)}"/>`;let x=-72;[18,24,16,22,18].forEach((w,i)=>{const h=52+(i*17+k*11)%24;if(i+k!==5){s+=`<rect x="${x}" y="${y+4-h}" width="${w}" height="${h}" rx="3" fill="${COL[(i+k*2)%6]}"/>`}x+=w+3})});return s}},
@@ -134,6 +138,7 @@ gift:{n:'هدية',l:2,s:1,b:[-38,-82,76,84],c:COL[1],d:c=>R(-32,-52,64,50,6,c)+
 balloon:{n:'بالون',l:2,s:1,air:1,b:[-36,-190,72,192],c:'#ef5f6b',d:c=>L('M0 -108Q14 -60 -4 0','#a08a90',3)+P('M-7 -104L0 -114L7 -104z',c)+E(0,-150,33,38,c)+`<ellipse cx="-12" cy="-163" rx="6" ry="11" fill="#fff" opacity=".6"/>`},
 tablet:{n:'تابلت',l:2,s:1,b:[-34,-50,68,52],c:COL[7],d:()=>R(-32,-48,64,46,8,'#4a4458')+`<rect x="-25" y="-42" width="50" height="34" rx="3" fill="#bfe6f8"/>`+star(0,-25,11,'#ffc83d')},
 pillow:{n:'مخدة',l:2,s:1,b:[-48,-56,96,58],c:COL[1],d:c=>P('M-44 -50Q0 -40 44 -50Q36 -26 44 -2Q0 -12 -44 -2Q-36 -26 -44 -50z',c)+star(0,-27,14,'#fff')},
+makeup:{n:'علبة مكياج',l:2,s:1,b:[-46,-66,92,68],c:COL[0],d:c=>P('M-38 -34L-32 -62H32L38 -34z',sh(c,.2))+P('M-27 -38L-23 -56H23L27 -38z','#dff3fb','#fff')+R(-42,-36,84,34,9,c)+D(-25,-19,8,'#a77bea')+D(-5,-19,8,'#ff6f9c')+D(15,-19,8,'#5fb8f2')+R(28,-30,7,22,3,'#e0245e')},
 carrot:{n:'جزرة',l:2,s:1,b:[-46,-38,92,40],c:'#f58a3c',d:c=>P('M-28 -30Q-42 -18 -28 -6Q10 -4 42 -16Q10 -32 -28 -30z',c)+L('M-34 -20l-12 -12M-36 -18h-12','#5fae6c',7)}
 };
 /* ---------- characters (base drawings come from the stories) ---------- */
@@ -149,16 +154,23 @@ boy:{n:'ولد',kid:1,b:[-72,-242,144,246],ex:17,ey:-158,my:-134,top:-204,nk:-11
 const MOOD={happy:'فرحان',laugh:'يضحك',love:'يحب',sad:'زعلان',wow:'متفاجئ',angry:'معصّب'};
 const HEAD={no:'بدون',crown:'تاج',party:'قبعة حفلة',cap:'كاب',bow:'فيونكة',flower:'وردة'},FACE={no:'بدون',glass:'نظارة',sun:'نظارة شمس',scarf:'وشاح'};
 const HAIR={long:'طويل',short:'قصير',tails:'ضفيرتين',hijab:'حجاب'},HC=['#4a3028','#241c22','#a8683a','#e8b65a','#d9577f','#8a6ad0'],SK=['#fbdcc2','#eebd94','#c98d62','#8f5d3f'];
-const face=(m,q)=>{const{ex:x,ey:y,my}=q,arc=(a,d)=>L(`M${a-8} ${y}q8 ${d} 16 0`,INK,3.500);let s='';
- if(m==='sleep')s=arc(-x,8)+arc(x,8)+L(`M-5 ${my}q5 4 10 0`,INK,3);
- else if(m==='laugh')s=arc(-x,-10)+arc(x,-10)+`<path d="M-11 ${my-3}q11 2 22 0q-2 15 -11 15t-11 -15z" fill="#e0657c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
- else if(m==='love')s=heart(-x,y,10,'#ee4f7d')+heart(x,y,10,'#ee4f7d')+L(`M-8 ${my}q8 9 16 0`,INK,3);
+const face=(m,q,o={})=>{const{ex:x,ey:y,my}=q,M=o.mk||{},K=M.lip||INK,LW=M.lip?5.500:3,arc=(a,d)=>L(`M${a-8} ${y}q8 ${d} 16 0`,INK,3.500);let s='',pre='';
+ if(M.blush)pre+=[-x*1.600,x*1.600].map(a=>`<ellipse cx="${a}" cy="${my-7}" rx="10" ry="7" fill="${M.blush}" opacity=".8"/>`).join('');
+ if(M.shadow)pre+=[-x,x].map(a=>`<ellipse cx="${a}" cy="${y-6}" rx="${Math.min(13,x-1)}" ry="10" fill="${M.shadow}" opacity=".85"/>`).join('')+L(`M${-x-8} ${y-5}l-7 -5M${x+8} ${y-5}l7 -5M${-x-9} ${y}l-7 -1M${x+9} ${y}l7 -1`,INK,2.500);
+ if(M.paint==='star')pre+=star(-x*1.700,my-8,9,'#ffc021')+star(x*1.700,my-8,9,'#ffc021');
+ if(M.paint==='heart')pre+=heart(-x*1.700,my-8,7,'#ee4f7d')+heart(x*1.700,my-8,7,'#ee4f7d');
+ if(M.paint==='cat')pre+=L([-1,1].map(d=>`M${d*x*1.300} ${my-9}l${d*18} -5M${d*x*1.300} ${my-3}l${d*18} 1`).join(''),'#3a3350',2.500);
+ if(M.paint==='fly')pre+=[-1,1].map(d=>`<path d="M${d*x*1.700} ${my-8}q${d*13} -17 ${d*12} -2q${d*2} 12 ${-d*12} 4q${-d*10} 8 ${-d*9} -3q0 -11 ${d*9} 1z" fill="#8f6be0" stroke="#fff" stroke-width="1.500"/>`).join('');
+ if(M.paint==='gem')pre+=[-1,1].map(d=>[0,1,2].map(j=>D(d*(x+9+j*5),y+9-j*5,2.800,['#4fc3f0','#ff7db0','#ffd045'][j])).join('')).join('');
+ if(m==='sleep')s=arc(-x,8)+arc(x,8)+L(`M-5 ${my}q5 4 10 0`,K,LW);
+ else if(m==='laugh')s=arc(-x,-10)+arc(x,-10)+`<path d="M-11 ${my-3}q11 2 22 0q-2 15 -11 15t-11 -15z" fill="#e0657c" stroke="${K}" stroke-width="${LW}" stroke-linejoin="round"/>`;
+ else if(m==='love')s=heart(-x,y,10,'#ee4f7d')+heart(x,y,10,'#ee4f7d')+L(`M-8 ${my}q8 9 16 0`,K,LW);
  else{const big=m==='wow'?1.250:1;s='<g class="blink">'+[-x,x].map(a=>`<ellipse cx="${a}" cy="${y}" rx="${6.400*big}" ry="${7.600*big}" fill="${INK}"/>`+D(a+2.500,y-3,2.600,'#fff')).join('')+'</g>';
-  if(m==='happy')s+=`<path d="M-8 ${my}q8 9 16 0z" fill="#e57a8c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
-  if(m==='wow')s+=`<ellipse cx="0" cy="${my+4}" rx="6.500" ry="9" fill="#c95d6e" stroke="${INK}" stroke-width="3"/>`;
-  if(m==='sad')s+=L(`M-8 ${my+6}q8 -9 16 0M${-x-7} ${y-12}l12 -5M${x+7} ${y-12}l-12 -5`,INK,3)+F(`M${x+9} ${y+9}q7 10 0 14q-7 -4 0 -14z`,'#7cc7f2');
-  if(m==='angry')s+=L(`M-8 ${my+5}q8 -7 16 0M${-x-7} ${y-17}l13 6M${x+7} ${y-17}l-13 6`,INK,3.500)}
- return s};
+  if(m==='happy')s+=`<path d="M-8 ${my}q8 9 16 0z" fill="${M.lip||'#e57a8c'}" stroke="${K}" stroke-width="${LW}" stroke-linejoin="round"/>`;
+  if(m==='wow')s+=`<ellipse cx="0" cy="${my+4}" rx="6.500" ry="9" fill="#c95d6e" stroke="${K}" stroke-width="${LW}"/>`;
+  if(m==='sad')s+=L(`M-8 ${my+6}q8 -9 16 0`,K,LW)+L(`M${-x-7} ${y-12}l12 -5M${x+7} ${y-12}l-12 -5`,INK,3)+F(`M${x+9} ${y+9}q7 10 0 14q-7 -4 0 -14z`,'#7cc7f2');
+  if(m==='angry')s+=L(`M-8 ${my+5}q8 -7 16 0`,K,LW)+L(`M${-x-7} ${y-17}l13 6M${x+7} ${y-17}l-13 6`,INK,3.500)}
+ return pre+s};
 const dress=(q,c)=>{const n=q.nk,h=q.hip,w=q.bw;return P(`M${-w*.62} ${n}Q0 ${n+9} ${w*.62} ${n}L${w*.8} ${n+(h-n)*.48}L${w*1.160} ${h}Q${w*.6} ${h+9} 0 ${h+3}Q${-w*.6} ${h+9} ${-w*1.160} ${h}L${-w*.8} ${n+(h-n)*.48}z`,c)+L(`M${-w*.8} ${n+(h-n)*.5}Q0 ${n+(h-n)*.5+7} ${w*.8} ${n+(h-n)*.5}`,'#fff',5)};
 const wear=(o,q)=>{const t=q.top,r=q.hr;let s='';
  if(o.face==='scarf')s+=P(`M${-r*.68} ${q.nk-6}Q0 ${q.nk+12} ${r*.68} ${q.nk-6}L${r*.66} ${q.nk+9}Q0 ${q.nk+26} ${-r*.66} ${q.nk+9}z`,'#f25f7c')+P(`M${r*.2} ${q.nk+12}h16l5 36h-20z`,'#f25f7c');
@@ -182,10 +194,10 @@ const kid=(o,q,g,m)=>{const s=SK[o.skin||0],h=HC[o.hc||0],hi=g&&o.hair==='hijab'
  if(hi){const k=HCJ(o);a=`<path d="M0 -212C-76 -212 -66 -96 0 -96C66 -96 76 -212 0 -212zM0 -192C40 -192 44 -114 0 -114C-44 -114 -40 -192 0 -192z" fill-rule="evenodd" ${st(k)}/>`}
  else if(g)a=P('M-50 -150Q-56 -208 0 -208Q56 -208 50 -150Q40 -176 14 -184Q-20 -184 -50 -150z',h);
  else a=P('M-49 -158Q-54 -210 2 -208Q54 -206 49 -158Q40 -180 22 -180L8 -190L-6 -178L-18 -188Q-40 -180 -49 -158z',h);
- return out+a+face(m,q)};
+ return out+a+face(m,q,o)};
 const HCJ=o=>['#f7b3cd','#fffaf2','#b7d9f2','#cdb9ef','#bfe3cf','#3b3340'][o.hc||0];
 const chr=(i)=>{const q=C[i.t],o=i.o||{},m=i.sleep?'sleep':i.m||'happy';
- const body=q.kid?kid(o,q,i.t==='girl',m):BASE[i.t]+(o.dress?dress(q,o.dress):'')+face(m,q);
+ const body=q.kid?kid(o,q,i.t==='girl',m):BASE[i.t]+(o.dress?dress(q,o.dress):'')+face(m,q,o);
  return `<g${q.k?` transform="scale(${q.k})"`:''}><rect x="${-q.bw}" y="${-q.hc-q.hr}" width="${q.bw*2}" height="${q.hc+q.hr}" fill="transparent"/>${body}${wear(o,q)}</g>`};
 const bedFront=(i,occ)=>{const c=i.c||T.bed.c,y=occ?-176:-124;return P(`M-82 ${y+14}Q-76 ${y} -50 ${y}Q80 ${y-(occ?14:0)} 170 ${y+(occ?30:6)}Q196 ${y+(occ?44:12)} 196 -90V-44Q194 -34 184 -34H-76Q-88 -34 -88 -46z`,c)+F(`M-86 ${y+26}Q-80 ${y+4} -52 ${y+4}L-34 ${y+3}Q-40 -80 -36 -37H-74Q-86 -37 -86 -48z`,'#fff',.75)+[[10,-66],[60,-88],[110,-64],[156,-84],[30,-104]].map(([x,yy])=>star(x,yy,9,'#fff')).join('')};
 const def=t=>T[t]||C[t],isC=t=>!!C[t];
@@ -216,11 +228,12 @@ addEventListener('pointerdown',wake,true);addEventListener('touchend',wake,true)
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 /* ---------- render ---------- */
 const els=new Map(),world=$('world'),stage=$('stage');
+const hid=i=>{const p=i.on&&get(i.on);return!!p&&((i.in&&!p.open)||hid(p))};
 const layer=i=>i.sleep?1.500:def(i.t).l??2;
 const node=(key,cls)=>{let e=els.get(key);if(!e){e=document.createElement('div');e.className=cls;world.appendChild(e);els.set(key,e)}return e};
 function render(){const live=new Set(),N=S.night;
- for(const i of S.items){const q=def(i.t),b=q.b,g=q.k||1,e=node(i.id,'it');live.add(i.id);e.dataset.id=i.id;
-  const sig=JSON.stringify([i.t,i.c,i.m,i.o,i.f,i.lit,i.sleep,i.t==='window'&&N]);
+ for(const i of S.items){if(hid(i))continue;const q=def(i.t),b=q.b,g=q.k||1,e=node(i.id,'it');live.add(i.id);e.dataset.id=i.id;
+  const sig=JSON.stringify([i.t,i.c,i.m,i.o,i.f,i.lit,i.open,i.sleep,i.t==='window'&&N]);
   if(e.sig!==sig){e.sig=sig;const r=i.sleep?(i.f?90:-90):0;e.innerHTML=`<div><svg style="left:${b[0]*g}px;top:${b[1]*g}px;transform-origin:${-b[0]*g}px ${-b[1]*g}px;transform:rotate(${r}deg) scaleX(${i.f?-1:1})" width="${b[2]*g}" height="${b[3]*g}" viewBox="${b[0]*g} ${b[1]*g} ${b[2]*g} ${b[3]*g}">${art(i,N)}</svg></div>`}
   e.style.transform=`translate(${i.x}px,${i.y}px)`;e.style.zIndex=Math.round(layer(i)*100000+i.z);e.classList.toggle('sel',i.id===sel&&!acting);
   if(i.t==='bed'){const occ=S.items.some(s=>s.sleep===i.id),key='f'+i.id,f=node(key,'it');live.add(key);f.dataset.id=i.id;const s2=JSON.stringify([i.c,occ,i.f]);if(f.sig!==s2){f.sig=s2;f.innerHTML=`<div><svg style="left:-225px;top:-235px;transform-origin:225px 235px;transform:scaleX(${i.f?-1:1})" width="450" height="240" viewBox="-225 -235 450 240">${bedFront(i,occ)}</svg></div>`}
@@ -231,17 +244,21 @@ function render(){const live=new Set(),N=S.night;
  for(const[key,e]of els)if(!live.has(key)){e.remove();els.delete(key)}
  const w=WALL[S.wall],f=FLOOR[S.floor];$('wall').style.background=w[0]+' '+w[1];$('floor').style.background=f[0]+' '+f[1];stage.classList.toggle('dark',!!N);bubs();save()}
 function bubs(){const vis=stage.clientWidth/k;for(const[key,e]of els)if(key[0]==='b'){const p=e.firstChild,h=p.offsetWidth/2+8,x=e.bx,c=x<pan-40||x>pan+vis+40?x:Math.max(pan+h,Math.min(pan+vis-h,x)),m=Math.max(0,h-40);p.style.setProperty('--d',Math.max(-m,Math.min(m,c-x))+'px')}}
-function cam(){const w=stage.clientWidth,h=stage.clientHeight;k=Math.max(h/H,.3);const vis=w/k;pan=vis>=W?(W-vis)/2:Math.max(0,Math.min(W-vis,pan));world.style.transform=`scale(${k}) translateX(${-pan}px)`;
- bubs();const no=vis>=W;$('pl').hidden=no||pan<=1;$('pr').hidden=no||pan>=W-vis-1}
+const ends=()=>{const x=S.items.map(i=>i.x);return[Math.min(0,...x.map(v=>v-90)),Math.max(W,...x.map(v=>v+90))]};
+const fit=p=>{const vis=stage.clientWidth/k,[a,b]=ends();return vis>=b-a?Math.min(a,Math.max(b-vis,(W-vis)/2)):Math.max(a,Math.min(b-vis,p))};
+function cam(){const w=stage.clientWidth,h=stage.clientHeight;k=Math.max(h/H,.2);const vis=w/k,[A,B]=ends();pan=fit(pan);world.style.transform=`scale(${k}) translateX(${-pan}px)`;
+ bubs();const no=vis>=B-A;$('pl').hidden=no||pan<=A+1;$('pr').hidden=no||pan>=B-vis-1}
 let gl;const glide=to=>{cancelAnimationFrame(gl);const a=pan,t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/450);pan=a+(to-a)*(1-(1-p)**3);cam();if(p<1)gl=requestAnimationFrame(f)};gl=requestAnimationFrame(f)};
 new ResizeObserver(cam).observe(stage);
-$('pl').onclick=()=>glide(Math.max(0,pan-380));$('pr').onclick=()=>glide(Math.min(W-stage.clientWidth/k,pan+380));
+$('pl').onclick=()=>glide(fit(pan-380));$('pr').onclick=()=>glide(fit(pan+380));
 /* ---------- drop rules ---------- */
-function settle(i){const q=def(i.t);i.on=0;if(isC(i.t))i.sleep=0;
- i.x=Math.max(30,Math.min(W-30,i.x));
+let ends2=[0,W];
+function settle(i){const q=def(i.t);i.on=0;i.in=0;if(isC(i.t))i.sleep=0;
+ {const[a,b]=ends2,v=stage.clientWidth/k;i.x=Math.max(Math.max(-900,Math.min(a,pan))+40,Math.min(Math.min(W+900,Math.max(b,pan+v))-40,i.x))}
  if(q.w){i.y=Math.max(-q.b[1]*.6,Math.min(FL-20,i.y));return}
  if(q.fl){i.y=Math.max(FL+50,Math.min(H-30,i.y));return}
  if(q.s){const h=S.items.filter(c=>isC(c.t)&&!c.sleep&&Math.abs(c.x-i.x)<C[c.t].bw*1.500&&i.y>c.y-(C[c.t].hc+40)*(C[c.t].k||1)&&i.y<c.y-12).sort((a,b)=>b.z-a.z)[0];if(h){i.on=h.id;return}}
+ if(q.s||isC(i.t)){const w=S.items.filter(f=>f.t==='wardrobe'&&f.open&&Math.abs(f.x-i.x)<112&&i.y>f.y-365&&i.y<f.y+25).sort((a,b)=>b.z-a.z)[0];if(w){const m=isC(i.t)?45:78;i.on=w.id;i.in=1;i.x=Math.max(w.x-m,Math.min(w.x+m,i.x));i.y=w.y-(q.s&&!q.air&&i.y<w.y-70?122:30);return}}
  if(q.air){i.y=Math.max(200,Math.min(H-12,i.y));return}
  if(q.s||isC(i.t)){
   if(isC(i.t)){const b=S.items.find(b=>b.t==='bed'&&Math.abs(b.x-i.x)<200&&i.y>b.y-300&&i.y<b.y-8&&!S.items.some(s=>s.sleep===b.id));
@@ -254,7 +271,7 @@ const dr=new Map();
 stage.addEventListener('pointerdown',e=>{if(acting||e.target.closest('button,#end'))return;const n=e.target.closest('.it');try{stage.setPointerCapture(e.pointerId)}catch(_){}cancelAnimationFrame(gl);
  const i=n&&get(+n.dataset.id);dr.set(e.pointerId,{id:i?i.id:0,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,go:0,pan})});
 stage.addEventListener('pointermove',e=>{const d=dr.get(e.pointerId);if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
- if(!d.go){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8)return;d.go=1;if(d.id){const i=get(d.id);if(!i){dr.delete(e.pointerId);return}mark();
+ if(!d.go){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8)return;d.go=1;if(d.id){const i=get(d.id);if(!i){dr.delete(e.pointerId);return}mark();ends2=ends();
    if(i.sleep){i.sleep=0;i.on=0;i.y+=60;i.x=pan+(e.clientX-stage.getBoundingClientRect().left)/k}
    i.on=0;i.z=++S.seq;d.kids=kids(i.id);d.kids.forEach(c=>c.z=++S.seq);render();els.get(i.id).classList.add('up');snd('pop')}}
  d.x=e.clientX;d.y=e.clientY;
@@ -262,10 +279,10 @@ stage.addEventListener('pointermove',e=>{const d=dr.get(e.pointerId);if(!d)retur
  else{pan-=dx/k;cam()}});
 const up=e=>{const d=dr.get(e.pointerId);if(!d)return;dr.delete(e.pointerId);const i=get(d.id);
  if(!d.go){if(i&&e.type==='pointerup'){pick(i.id)}else if(sel){sel=0;panel();render()}return}
- if(i){const x=i.x,y=i.y;settle(i);const ks=d.kids;ks.forEach(c=>{c.x+=i.x-x;c.y+=i.y-y});els.get(i.id)?.classList.remove('up');render();if(!i.sleep)snd(isC(i.t)?'boing':'pop');if(sel&&sel!==i.id){sel=0;panel();render()}}};
+ if(i){const x=i.x,y=i.y;settle(i);const ks=d.kids;ks.forEach(c=>{c.x+=i.x-x;c.y+=i.y-y});els.get(i.id)?.classList.remove('up');render();cam();if(!i.sleep)snd(isC(i.t)?'boing':'pop');if(sel&&sel!==i.id){sel=0;panel();render()}}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 setInterval(()=>{for(const d of dr.values())if(d.go&&d.id){const r=stage.getBoundingClientRect(),v=d.x-r.left<46?-9:r.right-d.x<46?9:0;if(v){const p=pan;pan+=v;cam();const m=pan-p,i=get(d.id);if(i&&m){[i,...d.kids].forEach(c=>c.x+=m);render()}}}},16);
-function pick(id){const i=get(id);sel=id;sub=isC(i.t)?'say':'col';if(i.t==='lamp'){mark();i.lit=i.lit?0:1}if(isC(i.t))snd('giggle');else snd('pop');panel();render()}
+function pick(id){const i=get(id);sel=id;sub=isC(i.t)?'say':'col';if(i.t==='lamp'){mark();i.lit=i.lit?0:1}if(i.t==='wardrobe'){mark();i.open=i.open?0:1;snd('whoosh');if(i.open&&!S.items.some(c=>c.in))toast('خبّئ الأغراض والشخصيات داخلها!')}if(isC(i.t))snd('giggle');else snd('pop');panel();render()}
 /* ---------- panels ---------- */
 const TABS={furn:'أثاث',toys:'أغراض',chars:'شخصيات',room:'الغرفة',story:'القصة'};
 const nav=document.querySelector('nav');nav.innerHTML=Object.entries(TABS).map(([a,b])=>`<button role="tab" data-tab="${a}">${b}</button>`).join('');
@@ -275,12 +292,14 @@ const SAY=['السلام عليكم!','تعال نلعب','أين ذهب الع�
 function panel(){const p=$('panel');for(const b of nav.children)b.setAttribute('aria-selected',!sel&&b.dataset.tab===tab);
  const i=sel&&get(sel);
  if(i){const c=isC(i.t),o=i.o||{};let r='';
-  const tabs=c?{say:'يتكلم',mood:'شعوره',dress:'لبسه',head:'على الرأس',face:'إكسسوار',...(i.t==='girl'?{hair:'الشعر'}:{}),...(C[i.t].kid?{skin:'الشكل'}:{})}:{col:'اللون'};
+  const tabs=c?{say:'يتكلم',mood:'شعوره',dress:'لبسه',head:'على الرأس',makeup:'مكياج',face:'إكسسوار',...(i.t==='girl'?{hair:'الشعر'}:{}),...(C[i.t].kid?{skin:'الشكل'}:{})}:{col:'اللون'};
   if(sub==='col')r=['sadu','tablet','lights'].includes(i.t)?'<span class="lab">هذه القطعة لها لون واحد</span>':sws('c',COL,i.c||T[i.t].c);
   if(sub==='say')r=`<input id="say" maxlength="60" placeholder="اكتب ماذا يقول ${C[i.t].n}" enterkeyhint="done">`+(i.say?'<button class="chip" data-say="">اسكت</button>':'')+SAY.map(s=>`<button class="chip" data-say="${s}">${s}</button>`).join('');
   if(sub==='mood')r=opt('m',MOOD,i.m||'happy');
   if(sub==='dress')r=(C[i.t].kid?'':`<button class="chip" data-set="o.dress" data-v="" aria-pressed="${!o.dress}">بدون</button>`)+sws('o.dress',[...COL.slice(0,6),'#ffffff','#3b3340'],o.dress);
   if(sub==='head')r=opt('o.head',HEAD,o.head||'no');if(sub==='face')r=opt('o.face',FACE,o.face||'no');
+  if(sub==='makeup'){const M=o.mk||{},g=(n,key,arr)=>`<span class="lab">${n}</span><button class="chip" data-set="mk.${key}" data-v="" aria-pressed="${!M[key]}">بدون</button>`+sws('mk.'+key,arr,M[key]);
+   r=g('الشفاه','lip',['#e0245e','#ff6f91','#b0305c','#ff7a4d','#9b4fd0'])+g('العيون','shadow',['#a77bea','#5fb8f2','#ff8fbd','#5ecfa5','#f7c23c'])+g('الخدود','blush',['#ff6f9c','#ff9470','#d48af0'])+'<span class="lab">رسمة الوجه</span>'+opt('mk.paint',{'':'بدون',star:'نجوم',heart:'قلوب',fly:'فراشات',cat:'قطة',gem:'لمعات'},M.paint||'')}
   if(sub==='hair')r=opt('o.hair',HAIR,o.hair||'long');
   if(sub==='skin')r='<span class="lab">البشرة</span>'+sws('o.skin',SK,o.skin||0,1)+`<span class="lab">${o.hair==='hijab'?'الحجاب':'الشعر'}</span>`+sws('o.hc',o.hair==='hijab'?[0,1,2,3,4,5].map(n=>HCJ({hc:n})):HC,o.hc||0,1);
   p.innerHTML=`<div id="insp"><div class="top"><button class="chip" data-do="ok" style="background:var(--sun);font-weight:700">تم</button>${Object.entries(tabs).map(([a,b])=>`<button class="chip" data-sub="${a}" aria-pressed="${a===sub}">${b}</button>`).join('')}<button class="chip" data-do="flip">اقلب</button><button class="chip del" data-do="del">احذف</button></div><div class="row">${r}</div></div>`;
@@ -297,13 +316,13 @@ $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
  if(d.add){if(S.items.length>=80)return toast('الغرفة امتلأت! احذف شيئًا أولًا');mark();const q=def(d.add),n={id:++S.seq,t:d.add,x:pan+stage.clientWidth/k/2+(Math.random()*120-60),z:++S.seq};n.y=q.w?360:q.fl?760:q.air?560:q.s?850:isC(d.add)?840:690;if(isC(d.add)){n.m='happy';if(d.add==='girl')n.o={hair:'long'}}S.items.push(n);render();const el=els.get(n.id);el.classList.add('new');setTimeout(()=>el.classList.remove('new'),400);snd('whoosh');return}
  if(d.sub){sub=d.sub;return keep()}
  if('say' in d&&i){mark();i.say=d.say;snd('pop');render();return panel()}
- if(d.set&&i){mark();const v=/skin|hc/.test(d.set)?+d.v:d.v;if(d.set.startsWith('o.'))i.o={...i.o,[d.set.slice(2)]:v};else i[d.set]=v;snd('pop');render();return keep()}
+ if(d.set&&i){mark();const v=/skin|hc/.test(d.set)?+d.v:d.v;if(d.set.startsWith('mk.'))i.o={...i.o,mk:{...(i.o||{}).mk,[d.set.slice(3)]:v}};else if(d.set.startsWith('o.'))i.o={...i.o,[d.set.slice(2)]:v};else i[d.set]=v;snd('pop');render();return keep()}
  if(d.wall||d.floor){mark();if(d.wall)S.wall=+d.wall;else S.floor=+d.floor;snd('sparkle');render();return keep()}
  if(d.rm){pages.splice(+d.rm,1);snd('pop');save();return keep()}
  if(d.page){mark();S=JSON.parse(JSON.stringify(pages[+d.page]));S.seq=Math.max(S.seq,...S.items.map(x=>x.id));glide(S.pan??pan);render();return toast('رجعنا للمشهد '+(+d.page+1))}
  if(d.do==='ok'){sel=0;panel();return render()}
  if(d.do==='flip'&&i&&!i.sleep){mark();i.f=i.f?0:1;S.items.forEach(s=>{if(s.sleep===i.id){s.f=i.f;s.x=2*i.x-s.x}});snd('pop');return render()}
- if(d.do==='del'&&i){mark();S.items.forEach(c=>{if(c.on===i.id||c.sleep===i.id){c.on=0;c.sleep=0;if(!def(c.t).air)c.y=Math.max(c.y,FL+60)}});S.items=S.items.filter(x=>x!==i);sel=0;snd('whoosh');panel();return render()}
+ if(d.do==='del'&&i){mark();S.items.forEach(c=>{if(c.on===i.id||c.sleep===i.id){c.on=0;c.in=0;c.sleep=0;if(!def(c.t).air)c.y=Math.max(c.y,FL+60)}});S.items=S.items.filter(x=>x!==i);sel=0;snd('whoosh');panel();return render()}
  if(d.do==='reset'){if(!sure){sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{sure=0;if(tab==='room'&&!sel)keep()},3000);return}sure=0;mark();S=start0();S.items=S.items.filter(x=>['window','farfour'].includes(x.t));pan=180;cam();render();return panel()}
  if(d.do==='snap'){if(pages.length>=40)return toast('وصلت 40 مشهدًا');const c=JSON.parse(JSON.stringify(S));c.pan=pan;c.mid=pan+stage.clientWidth/k/2;pages.push(c);snd('sparkle');toast('تم تصوير المشهد '+pages.length);save();panel();const r=$('panel').querySelector('.row');r.scrollTo({left:-99999,behavior:'smooth'});return}
  if(d.do==='play')play()};
@@ -314,7 +333,7 @@ $('ver').onclick=()=>toast(`انفتحت اللعبة في ${days.length} يوم
 let keepS,timer;
 function play(){acting=1;sel=0;keepS=keepS||{S,pan};document.body.classList.add('acting');$('stop').hidden=false;$('end').hidden=true;let n=0;
  const step=()=>{if(n>=pages.length){$('end').hidden=false;snd('sparkle');return}
-  const g=JSON.parse(JSON.stringify(pages[n]));S=g;stage.classList.toggle('play',n>0);render();{const v=stage.clientWidth/k;glide(v>=W?(W-v)/2:Math.max(0,Math.min(W-v,(g.mid??pan+v/2)-v/2)))}if(n)snd('whoosh');const len=g.items.reduce((a,x)=>a+(x.say||'').length,0);n++;timer=setTimeout(step,Math.min(9000,2600+len*75))};
+  const g=JSON.parse(JSON.stringify(pages[n]));S=g;stage.classList.toggle('play',n>0);render();{const v=stage.clientWidth/k;glide(fit((g.mid??pan+v/2)-v/2))}if(n)snd('whoosh');const len=g.items.reduce((a,x)=>a+(x.say||'').length,0);n++;timer=setTimeout(step,Math.min(9000,2600+len*75))};
  setTimeout(step,60)}
 function stop(){clearTimeout(timer);acting=0;S=keepS.S;pan=keepS.pan;keepS=0;stage.classList.remove('play');document.body.classList.remove('acting');$('stop').hidden=true;$('end').hidden=true;cam();render();panel()}
 $('stop').onclick=$('back').onclick=stop;$('again').onclick=()=>{clearTimeout(timer);play()};
