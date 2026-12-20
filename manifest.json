@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "بيت فرفور",
+  "short_name": "بيت فرفور",
+  "description": "رتّب الغرفة، ولبّس الشخصيات، واصنع قصتك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#b82c63",
+  "theme_color": "#b82c63",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
