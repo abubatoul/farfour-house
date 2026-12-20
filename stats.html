@@ -17,10 +17,10 @@ button{font:700 16px Marhey,Tahoma;color:var(--ink);background:#ffc83d;border:0;
 <main><button id="re">تحديث</button><button class="q" id="me"></button>
 <h2>شنو استخدموا؟</h2><div id="use"></div><h2>الأجهزة</h2><p style="margin:0;font-size:15px">اكتب اسم لكل جهاز عشان تعرفه. الاسم ينحفظ عندك بس. رمز الجهاز يطلع داخل اللعبة إذا ضغطت على رقم الإصدار.</p><div id="devs"></div></main>
 <script>
-{const $=i=>document.getElementById(i),U='https://khatmat-quraan-default-rtdb.europe-west1.firebasedatabase.app/khatma/gameStats/dev.json';
+{const $=i=>document.getElementById(i),U='https://farfour-house-default-rtdb.europe-west1.firebasedatabase.app/dev.json';
 let names={};try{names=JSON.parse(localStorage.getItem('farfour-names')||'{}')}catch(e){}
 const num=v=>Number.isFinite(+v)?+v:0,days=n=>n===1?'يوم واحد':n===2?'يومين':n<11?n+' أيام':n+' يوم';
-const USE=[['say','الكلام'],['snap','تصوير مشهد'],['play','تشغيل القصة'],['makeup','المكياج'],['ward','فتح الخزانة'],['add','إضافة أشياء']];
+const USE=[['say','الكلام'],['snap','تصوير مشهد'],['play','تشغيل القصة'],['makeup','المكياج'],['ward','فتح الخزانة'],['door','فتح الباب'],['add','إضافة أشياء']];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const load=async()=>{$('sum').textContent='جاري التحميل…';let j;
  try{const r=await fetch(U,{cache:'no-store'});if(!r.ok)throw r.status;j=await r.json()||{}}catch(e){$('sum').textContent=e===401||e===403?'قاعدة البيانات رافضة القراءة. صوّر لي هذي الشاشة.':'ما قدرت أوصل للعداد. تأكد من النت واضغط تحديث.';return}
